@@ -1,0 +1,28 @@
+name: Supabase Keepalive Read
+
+on:
+  schedule:
+    # Una volta a settimana: ogni domenica alle 08:00 UTC (09:00 ora italiana in inverno)
+    - cron: "0 8 * * 0"
+  workflow_dispatch:
+
+jobs:
+  read-rooms:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read one row from rooms table
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -e
+          status_code=$(curl -s -o /tmp/supabase_resp.json -w "%{http_code}" \
+            -X GET "${SUPABASE_URL}/rest/v1/rooms?select=*&limit=1" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+          echo "HTTP Status: $status_code"
+          cat /tmp/supabase_resp.json
+          echo ""
+          if [ "$status_code" -lt 200 ] || [ "$status_code" -ge 300 ]; then
+            exit 1
+          fi
