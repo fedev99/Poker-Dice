@@ -174,6 +174,17 @@
       100% { opacity: 0; transform: translate(-50%, -20px) scale(0.9); }
     }
     .toast-animate { animation: toastFadeInOut 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes emojiBubblePop {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.4); }
+      15% { opacity: 1; transform: translate(-50%, -4px) scale(1.15); }
+      25% { transform: translate(-50%, 0) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -8px) scale(0.8); }
+    }
+    .emoji-popup-bubble {
+      animation: emojiBubblePop 3.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between overflow-x-hidden p-2 sm:p-4">
@@ -360,6 +371,25 @@
     </div>
   </div>
 
+  <!-- MODALE EMOJI PERSONALIZZATA (TASTIERA) -->
+  <div id="customEmojiModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl p-5 max-w-xs w-full text-center shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm font-bold text-emerald-300 font-display flex items-center gap-1.5">
+          <i data-lucide="smile-plus" class="w-4 h-4"></i> Scegli Emoji
+        </span>
+        <button id="btnCloseCustomEmoji" type="button" class="text-zinc-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-[11px] text-zinc-400 mb-3">Apri la tastiera e inserisci un'emoji da inviare al tavolo</p>
+      <div class="flex gap-2">
+        <input id="inputCustomEmoji" type="text" maxlength="8" placeholder="😀" class="flex-1 bg-zinc-950 border border-emerald-500/60 rounded-xl px-3 py-2.5 text-center text-2xl focus:outline-none focus:border-emerald-400" />
+        <button id="btnSendCustomEmoji" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs transition active:scale-95">Invia</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODALE TABELLONE YAHTZEE -->
   <div id="yahtzeeScorecardModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-3 hidden">
     <div class="bg-zinc-900 border-2 border-emerald-500/60 rounded-3xl p-4 max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl">
@@ -469,7 +499,7 @@
   <main class="w-full max-w-5xl mx-auto flex-1 flex flex-col gap-3 sm:gap-5 justify-center py-2">
 
     <!-- Players Cards Container -->
-    <div id="playersContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
+    <div id="playersContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 pt-2"></div>
 
     <!-- Current Turn Status -->
     <div class="p-3 sm:p-4 rounded-2xl bg-zinc-900/90 border border-emerald-500/30 flex justify-between items-center relative overflow-hidden">
@@ -541,6 +571,22 @@
         <i data-lucide="shield-check" class="w-4 h-4"></i>
         <span id="btnBankText">Registra Mano</span>
       </button>
+    </div>
+
+    <!-- Emoji Quick Bar -->
+    <div id="emojiQuickBar" class="rounded-xl bg-zinc-900/70 border border-zinc-800 px-3 py-2 flex items-center justify-between gap-2">
+      <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider hidden sm:inline">Reazioni</span>
+      <div class="grid grid-cols-7 gap-1.5 flex-1">
+        <button type="button" data-emoji="😂" class="emoji-btn py-1.5 rounded-lg bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800/80 text-lg sm:text-xl flex items-center justify-center active:scale-90 transition" title="Invia 😂">😂</button>
+        <button type="button" data-emoji="🔥" class="emoji-btn py-1.5 rounded-lg bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800/80 text-lg sm:text-xl flex items-center justify-center active:scale-90 transition" title="Invia 🔥">🔥</button>
+        <button type="button" data-emoji="😱" class="emoji-btn py-1.5 rounded-lg bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800/80 text-lg sm:text-xl flex items-center justify-center active:scale-90 transition" title="Invia 😱">😱</button>
+        <button type="button" data-emoji="👏" class="emoji-btn py-1.5 rounded-lg bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800/80 text-lg sm:text-xl flex items-center justify-center active:scale-90 transition" title="Invia 👏">👏</button>
+        <button type="button" data-emoji="😎" class="emoji-btn py-1.5 rounded-lg bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800/80 text-lg sm:text-xl flex items-center justify-center active:scale-90 transition" title="Invia 😎">😎</button>
+        <button type="button" data-emoji="💀" class="emoji-btn py-1.5 rounded-lg bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800/80 text-lg sm:text-xl flex items-center justify-center active:scale-90 transition" title="Invia 💀">💀</button>
+        <button type="button" id="btnOpenCustomEmoji" class="py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 flex items-center justify-center active:scale-90 transition" title="Scegli emoji dalla tastiera">
+          <i data-lucide="smile-plus" class="w-4 h-4"></i>
+        </button>
+      </div>
     </div>
 
     <!-- History Log -->
@@ -751,6 +797,26 @@
     let writeRetryTimer = null;
     let roomChannel = null;
     let roomRefreshTimer = null;
+    let rollSequence = 0;
+    let activeRollTimers = [];
+    let transientPhaseSince = 0;
+
+    function clearActiveRollTimers() {
+      rollSequence++;
+      activeRollTimers.forEach(timerId => clearTimeout(timerId));
+      activeRollTimers = [];
+    }
+
+    function scheduleRollTimer(fn, delay) {
+      const currentSeq = rollSequence;
+      const timerId = setTimeout(() => {
+        activeRollTimers = activeRollTimers.filter(id => id !== timerId);
+        if (currentSeq !== rollSequence) return;
+        fn();
+      }, delay);
+      activeRollTimers.push(timerId);
+      return timerId;
+    }
 
     window.addEventListener('online', syncWriteQueue);
     window.addEventListener('offline', updateConnectionStatus);
@@ -946,8 +1012,59 @@
       ],
       logs: [],
       chatLogs: [],
+      playerEmojis: {},
       lastEvent: null
     };
+
+    function recoverStuckState() {
+      if (!GameState.numPlayers || GameState.numPlayers < 1) GameState.numPlayers = 1;
+      if (!GameState.activePlayer || GameState.activePlayer < 1 || GameState.activePlayer > GameState.numPlayers) {
+        GameState.activePlayer = 1;
+      }
+      if (!Array.isArray(GameState.dice) || GameState.dice.length !== 5) {
+        GameState.dice = Array.from({ length: 5 }, () => ({ value: 6, status: 'free', locked: false }));
+      } else {
+        GameState.dice = GameState.dice.map(d => ({
+          value: (d && d.value >= 1 && d.value <= 6) ? d.value : 6,
+          status: (d && d.status === 'selected') ? 'selected' : 'free',
+          locked: Boolean(d && d.locked)
+        }));
+      }
+      if (!Array.isArray(GameState.rollingDice)) GameState.rollingDice = [];
+
+      if (GameState.phase === 'rolling' || GameState.phase === 'transition') {
+        if (!transientPhaseSince) transientPhaseSince = Date.now();
+        if (activeRollTimers.length === 0 || (Date.now() - transientPhaseSince > 3500)) {
+          transientPhaseSince = 0;
+          GameState.rollingDice = [];
+          if (GameState.gameMode === 'betting' && GameState.betState) {
+            if (GameState.phase === 'transition') {
+              finishBettingRoll();
+              return;
+            }
+            GameState.phase = 'ready';
+            GameState.rollsLeft = 1;
+          } else {
+            if (typeof GameState.rollsLeft !== 'number' || Number.isNaN(GameState.rollsLeft)) {
+              GameState.rollsLeft = 2;
+            }
+            GameState.rollsLeft = Math.max(0, Math.min(3, GameState.rollsLeft));
+            GameState.phase = GameState.rollsLeft === 3 ? 'ready' : 'rolled';
+          }
+        }
+      } else {
+        transientPhaseSince = 0;
+        GameState.rollingDice = [];
+      }
+
+      if (GameState.gameMode !== 'betting') {
+        if (GameState.phase === 'ready' && (typeof GameState.rollsLeft !== 'number' || GameState.rollsLeft <= 0)) {
+          GameState.rollsLeft = 3;
+        } else if (GameState.phase === 'rolled' && (typeof GameState.rollsLeft !== 'number' || GameState.rollsLeft < 0)) {
+          GameState.rollsLeft = 0;
+        }
+      }
+    }
 
     function showQuickToast(msg, icon = '🃏') {
       const toastEl = document.getElementById('quickToast');
@@ -981,11 +1098,71 @@
       return '#9ca3af';
     }
 
+    function sendPlayerEmoji(emojiChar) {
+      const cleanEmoji = (emojiChar || '').trim();
+      if (!cleanEmoji || !roomCode) return;
+
+      let myIndex = null;
+      for (let i = 1; i <= GameState.numPlayers; i++) {
+        if (GameState.playerIds[i] === myPlayerId) {
+          myIndex = i;
+          break;
+        }
+      }
+      if (!myIndex) return;
+
+      sound.playClick();
+      triggerHaptic(25);
+
+      if (!GameState.playerEmojis) GameState.playerEmojis = {};
+      GameState.playerEmojis[myIndex] = {
+        emoji: cleanEmoji,
+        id: Math.random().toString(36).substring(2, 9),
+        expiresAt: Date.now() + 3500
+      };
+
+      updateUI();
+      saveStateToCloud();
+
+      setTimeout(() => {
+        if (GameState.playerEmojis && GameState.playerEmojis[myIndex] && GameState.playerEmojis[myIndex].expiresAt <= Date.now()) {
+          delete GameState.playerEmojis[myIndex];
+          updateUI();
+        }
+      }, 3600);
+    }
+
     function applyRoomState(newState) {
       if (!newState || JSON.stringify(GameState) === JSON.stringify(newState)) return;
+      const prevPhase = GameState.phase;
+      const prevActive = GameState.activePlayer;
+      const prevRound = GameState.round;
       const newEvent = newState.lastEvent;
       Object.assign(GameState, newState);
+      if (
+        (prevPhase === 'rolling' || prevPhase === 'transition') &&
+        (GameState.phase !== prevPhase || GameState.activePlayer !== prevActive || GameState.round !== prevRound)
+      ) {
+        clearActiveRollTimers();
+        transientPhaseSince = 0;
+      }
+      recoverStuckState();
       if (!GameState.chatLogs) GameState.chatLogs = [];
+      if (!GameState.playerEmojis) GameState.playerEmojis = {};
+
+      Object.keys(GameState.playerEmojis).forEach(pKey => {
+        const entry = GameState.playerEmojis[pKey];
+        if (entry && entry.expiresAt > Date.now()) {
+          const remaining = entry.expiresAt - Date.now() + 100;
+          setTimeout(() => {
+            if (GameState.playerEmojis && GameState.playerEmojis[pKey] && GameState.playerEmojis[pKey].id === entry.id) {
+              delete GameState.playerEmojis[pKey];
+              updateUI();
+            }
+          }, remaining);
+        }
+      });
+
       if (newEvent && newEvent.id !== lastEventId) {
         lastEventId = newEvent.id;
         if (!isMyTurn()) showQuickToast(newEvent.msg);
@@ -998,6 +1175,7 @@
 
     async function refreshRoomState(expectedRoomCode = roomCode) {
       if (!expectedRoomCode || expectedRoomCode !== roomCode || !navigator.onLine) return;
+      recoverStuckState();
       try {
         const { data, error } = await supabaseClient.from('rooms')
           .select('state')
@@ -1252,6 +1430,12 @@
     const inputChangeMyName = document.getElementById('inputChangeMyName');
     const btnCancelMyName = document.getElementById('btnCancelMyName');
     const btnConfirmMyName = document.getElementById('btnConfirmMyName');
+
+    const customEmojiModal = document.getElementById('customEmojiModal');
+    const btnOpenCustomEmoji = document.getElementById('btnOpenCustomEmoji');
+    const btnCloseCustomEmoji = document.getElementById('btnCloseCustomEmoji');
+    const inputCustomEmoji = document.getElementById('inputCustomEmoji');
+    const btnSendCustomEmoji = document.getElementById('btnSendCustomEmoji');
 
     const btnOpenYahtzeeTable = document.getElementById('btnOpenYahtzeeTable');
     const yahtzeeScorecardModal = document.getElementById('yahtzeeScorecardModal');
@@ -1533,8 +1717,16 @@
         const card = document.createElement('div');
         card.id = `cardP${i}`;
         const playerColor = PLAYER_COLORS[(i - 1) % PLAYER_COLORS.length];
+        const activeEmoji = GameState.playerEmojis && GameState.playerEmojis[i] && GameState.playerEmojis[i].expiresAt > Date.now()
+          ? GameState.playerEmojis[i]
+          : null;
         
         card.innerHTML = `
+          ${activeEmoji ? `
+            <div data-emoji-id="${activeEmoji.id}" class="emoji-popup-bubble absolute -top-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none px-2.5 py-0.5 rounded-full bg-zinc-950/95 border-2 shadow-xl text-xl sm:text-2xl leading-none flex items-center justify-center" style="border-color: ${playerColor}">
+              ${escapeHtml(activeEmoji.emoji)}
+            </div>
+          ` : ''}
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-bold uppercase tracking-wider text-left truncate max-w-[95px]" id="labelP${i}"></span>
             <button type="button" data-edit-player="${i}" class="text-zinc-400 hover:text-emerald-400 p-0.5 rounded transition" title="Modifica nome">
@@ -1598,6 +1790,7 @@
     }
 
     function updateUI() {
+      recoverStuckState();
       if (newGameModal && !newGameModal.classList.contains('hidden')) newGameModal.classList.add('hidden');
       if (editPlayersModal && !editPlayersModal.classList.contains('hidden')) editPlayersModal.classList.add('hidden');
 
@@ -1772,7 +1965,7 @@
             break;
           }
         }
-        if (myLocalPlayerId && GameState.betState.hands[myLocalPlayerId]) {
+        if (myLocalPlayerId && GameState.betState.hands[myLocalPlayerId] && GameState.betState.hands[myLocalPlayerId].length === 5) {
           if (!isMyTurn()) {
             diceToRender = GameState.betState.hands[myLocalPlayerId];
           }
@@ -1870,7 +2063,7 @@
         const candidate = ((afterPlayer - 1 + step) % GameState.numPlayers) + 1;
         if (eligiblePlayers.includes(candidate)) return candidate;
       }
-      return null;
+      return eligiblePlayers[0];
     }
 
     function getBettingPlayerOrderFromDealer(players) {
@@ -1901,15 +2094,18 @@
 
     function copyBettingHandToTable(playerId) {
       const hand = getBetState().hands[playerId];
+      if (!Array.isArray(hand) || hand.length !== 5) return;
       GameState.dice = hand.map(die => ({ value: die.value, status: die.status, locked: die.locked || false }));
     }
 
     function persistBettingUpdate(message) {
+      transientPhaseSince = 0;
       updateUI();
       saveStateToCloud(message);
     }
 
     function startBettingHand(rotateDealer = false, previousHandMessage = '') {
+      clearActiveRollTimers();
       const betState = getBetState();
       if (!betState) return;
       const fundedPlayers = [];
@@ -1927,6 +2123,7 @@
         GameState.phase = 'waiting';
         GameState.activePlayer = 1;
         GameState.rollsLeft = 0;
+        GameState.rollingDice = [];
         GameState.dice.forEach(die => { die.status = 'free'; die.locked = false; });
         persistBettingUpdate('In attesa di un secondo giocatore per iniziare la partita con puntate.');
         return;
@@ -1961,7 +2158,7 @@
       GameState.round = betState.handNumber;
       GameState.rollsLeft = 1;
       GameState.rollingDice = [];
-      GameState.activePlayer = nextBettingPlayer(betState.dealerPlayer, fundedPlayers);
+      GameState.activePlayer = nextBettingPlayer(betState.dealerPlayer, fundedPlayers) || fundedPlayers[0];
       copyBettingHandToTable(GameState.activePlayer);
       GameState.phase = 'ready';
       const anteMessage = `${getPlayerName(betState.dealerPlayer)} è il mazziere. Ante versata: ${fundedPlayers.map(getPlayerName).join(', ')} (${betState.pot} fiches nel piatto).`;
@@ -1971,7 +2168,12 @@
 
     function beginBettingRound() {
       const betState = getBetState();
+      if (!betState) return;
       const activePlayers = betState.participants.filter(playerId => !betState.folded.includes(playerId));
+      if (activePlayers.length === 0) {
+        startBettingHand(true, 'Mano conclusa senza giocatori attivi.');
+        return;
+      }
       if (activePlayers.length === 1) {
         awardBettingPot([activePlayers[0]], 'Tutti gli altri hanno lasciato.');
         return;
@@ -1991,14 +2193,22 @@
 
     function continueBettingRolls() {
       const betState = getBetState();
+      if (!betState) return;
       const activePlayers = betState.participants.filter(playerId => !betState.folded.includes(playerId));
+      if (activePlayers.length === 0) {
+        startBettingHand(true, 'Mano conclusa senza giocatori attivi.');
+        return;
+      }
       if (activePlayers.length === 1) {
         awardBettingPot([activePlayers[0]], 'Tutti gli altri hanno lasciato.');
         return;
       }
       const unrolledPlayers = activePlayers.filter(playerId => !betState.rolledPlayers.includes(playerId));
       if (unrolledPlayers.length) {
-        GameState.activePlayer = nextBettingPlayer(GameState.activePlayer, unrolledPlayers);
+        GameState.activePlayer = nextBettingPlayer(GameState.activePlayer, unrolledPlayers) || unrolledPlayers[0];
+        if (!Array.isArray(betState.hands[GameState.activePlayer]) || betState.hands[GameState.activePlayer].length !== 5) {
+          betState.hands[GameState.activePlayer] = Array.from({ length: 5 }, () => ({ value: 1, status: 'free', locked: false }));
+        }
         copyBettingHandToTable(GameState.activePlayer);
         GameState.phase = 'ready';
         GameState.rollsLeft = 1;
@@ -2010,11 +2220,19 @@
 
     function finishBettingRoll() {
       const betState = getBetState();
-      betState.hands[GameState.activePlayer] = GameState.dice.map(die => ({ value: die.value, status: die.status, locked: die.locked }));
+      if (!betState) {
+        GameState.phase = 'ready';
+        GameState.rollsLeft = 3;
+        return;
+      }
+      if (GameState.dice && GameState.dice.length === 5) {
+        betState.hands[GameState.activePlayer] = GameState.dice.map(die => ({ value: die.value, status: die.status, locked: die.locked }));
+      }
+      if (!Array.isArray(betState.rolledPlayers)) betState.rolledPlayers = [];
       if (!betState.rolledPlayers.includes(GameState.activePlayer)) {
         betState.rolledPlayers.push(GameState.activePlayer);
       }
-      if (!betState.revealedPlayers) betState.revealedPlayers = [];
+      if (!Array.isArray(betState.revealedPlayers)) betState.revealedPlayers = [];
       if (!betState.revealedPlayers.includes(GameState.activePlayer)) {
         betState.revealedPlayers.push(GameState.activePlayer);
       }
@@ -2085,7 +2303,7 @@
           betState.raises = 0;
           betState.actedPlayers = [];
           remainingPlayers.forEach(id => { betState.contributions[id] = 0; });
-          GameState.activePlayer = nextBettingPlayer(betState.dealerPlayer, remainingPlayers);
+          GameState.activePlayer = nextBettingPlayer(betState.dealerPlayer, remainingPlayers) || remainingPlayers[0];
           copyBettingHandToTable(GameState.activePlayer);
           GameState.rollsLeft = 1;
           GameState.phase = 'ready';
@@ -2095,7 +2313,7 @@
         return;
       }
 
-      GameState.activePlayer = nextBettingPlayer(playerId, needingAction);
+      GameState.activePlayer = nextBettingPlayer(playerId, needingAction) || needingAction[0];
       copyBettingHandToTable(GameState.activePlayer);
       persistBettingUpdate(message);
     }
@@ -2103,6 +2321,10 @@
     function resolveBettingShowdown() {
       const betState = getBetState();
       const activePlayers = betState.participants.filter(playerId => !betState.folded.includes(playerId));
+      if (!activePlayers.length) {
+        startBettingHand(true, 'Showdown senza giocatori attivi.');
+        return;
+      }
       let bestPlayers = [];
       activePlayers.forEach(playerId => {
         const hand = evaluateBettingHand(getBettingHand(playerId));
@@ -2543,7 +2765,8 @@
     }
 
     function rollDice() {
-      if (!isMyTurn() || GameState.phase === 'rolling') return;
+      recoverStuckState();
+      if (!isMyTurn() || GameState.phase === 'rolling' || GameState.phase === 'transition') return;
       if (GameState.gameMode === 'betting') {
         rollBettingDice();
         return;
@@ -2553,16 +2776,22 @@
       const isFirstRoll = GameState.phase === 'ready';
       const indicesToRoll = [];
       GameState.dice.forEach((die, index) => {
-        if (die.status === 'selected') {
+        if (!isFirstRoll && die.status === 'selected') {
           die.locked = true; 
         }
         if (isFirstRoll || (die.status === 'free' && !die.locked)) indicesToRoll.push(index);
       });
       if (indicesToRoll.length === 0) {
+        GameState.phase = 'rolled';
+        GameState.rollsLeft = 0;
+        updateUI();
+        saveStateToCloud();
         showQuickToast('Tutti i dadi sono fissati. Registra la mano.', '🎲');
         return;
       }
 
+      clearActiveRollTimers();
+      transientPhaseSince = Date.now();
       GameState.phase = 'rolling';
       GameState.rollingDice = indicesToRoll;
       sound.playDiceRoll();
@@ -2574,7 +2803,7 @@
 
       statusMessageEl.textContent = "Lancio dadi poker...";
 
-      setTimeout(() => {
+      scheduleRollTimer(() => {
         indicesToRoll.forEach(idx => {
           const val = getRandomDiceRoll();
           GameState.dice[idx].value = val;
@@ -2583,9 +2812,10 @@
         });
 
         indicesToRoll.forEach(index => { GameState.dice[index].status = 'free'; });
+        transientPhaseSince = 0;
         GameState.phase = 'rolled';
         GameState.rollingDice = [];
-        GameState.rollsLeft--;
+        GameState.rollsLeft = Math.max(0, (GameState.rollsLeft || 1) - 1);
 
         const rolledValues = indicesToRoll.map(index => POKER_FACES[GameState.dice[index].value]);
         const allValues = GameState.dice.map(d => POKER_FACES[d.value]);
@@ -2598,12 +2828,18 @@
     }
 
     function rollBettingDice() {
+      recoverStuckState();
       if (GameState.phase !== 'ready') return;
       const betState = getBetState();
+      if (!betState) {
+        GameState.phase = 'ready';
+        GameState.rollsLeft = 3;
+        return;
+      }
       const isFirstStreet = betState.street === 1;
       const indicesToRoll = [];
       GameState.dice.forEach((die, index) => {
-        if (die.status === 'selected') {
+        if (!isFirstStreet && die.status === 'selected') {
           die.locked = true;
         }
         if (isFirstStreet || (die.status === 'free' && !die.locked)) indicesToRoll.push(index);
@@ -2613,6 +2849,8 @@
         return;
       }
 
+      clearActiveRollTimers();
+      transientPhaseSince = Date.now();
       GameState.phase = 'rolling';
       GameState.rollingDice = indicesToRoll;
       updateUI();
@@ -2622,7 +2860,7 @@
       indicesToRoll.forEach(index => cubeElements[index].classList.add('is-rolling'));
       statusMessageEl.textContent = 'Lancio dei dadi in corso...';
 
-      setTimeout(() => {
+      scheduleRollTimer(() => {
         indicesToRoll.forEach(index => {
           const value = getRandomDiceRoll();
           GameState.dice[index].value = value;
@@ -2636,11 +2874,13 @@
         addLog(message, true);
         
         // Fase di transizione per permettere al tavolo di vedere i dadi prima del prossimo giocatore
+        transientPhaseSince = Date.now();
         GameState.phase = 'transition';
         updateUI();
         saveStateToCloud(message);
 
-        setTimeout(() => {
+        scheduleRollTimer(() => {
+          transientPhaseSince = 0;
           GameState.rollsLeft = 0;
           GameState.rollingDice = [];
           finishBettingRoll();
@@ -2682,7 +2922,10 @@
     }
 
     function nextTurn() {
+      clearActiveRollTimers();
+      transientPhaseSince = 0;
       GameState.rollsLeft = 3;
+      GameState.rollingDice = [];
       GameState.activePlayer++;
       if (GameState.activePlayer > GameState.numPlayers) {
         GameState.activePlayer = 1;
@@ -2735,7 +2978,9 @@
     }
 
     function onDiceClick(index) {
+      recoverStuckState();
       const die = GameState.dice[index];
+      if (!die) return;
       
       if (die.locked) {
         showQuickToast("I dadi fissati nel lancio precedente non possono essere sbloccati.", "🔒");
@@ -2744,7 +2989,7 @@
 
       if (GameState.gameMode === 'betting') {
         const betState = getBetState();
-        if (!isMyTurn() || GameState.phase !== 'ready' || betState.street === 1) return;
+        if (!betState || !isMyTurn() || GameState.phase !== 'ready' || betState.street === 1) return;
         die.status = die.status === 'selected' ? 'free' : 'selected';
         betState.hands[GameState.activePlayer] = GameState.dice.map(item => ({ value: item.value, status: item.status, locked: item.locked }));
         updateUI();
@@ -2789,6 +3034,8 @@
         showQuickToast("La modalità con puntate richiede da 2 a 6 giocatori.", "⚠️");
         return;
       }
+      clearActiveRollTimers();
+      transientPhaseSince = 0;
       triggerHaptic(30);
       const shuffled = [...selectedPlayerIndices];
       for (let i = shuffled.length - 1; i > 0; i--) {
@@ -2849,6 +3096,8 @@
     }
 
     function initializeNewRoomGame(name, gameMode, targetScore, bettingSettings) {
+      clearActiveRollTimers();
+      transientPhaseSince = 0;
       const settings = bettingSettings || { startingChips: 50, smallBet: 2, bigBet: 4 };
       const betState = gameMode === 'betting'
         ? createBetState({ 1: settings.startingChips }, settings)
@@ -2875,6 +3124,7 @@
         ],
         logs: [{ text: `Tavolo Poker Dice pronto (${gameMode === 'yahtzee' ? 'Stile Yahtzee' : gameMode === 'betting' ? 'Con puntate' : 'Normale'}). Buon divertimento!`, highlight: false }],
         chatLogs: [],
+        playerEmojis: {},
         lastEvent: null
       });
     }
@@ -2945,6 +3195,7 @@
           }
         }
 
+        recoverStuckState();
         setCookie("poker_dice_player_name", name);
         setCookie("poker_dice_room_code", roomCode);
         localStorage.setItem("poker_dice_player_name", name);
@@ -2996,6 +3247,8 @@
     if (btnLeaveRoom) {
       btnLeaveRoom.addEventListener('click', () => {
         triggerHaptic(20);
+        clearActiveRollTimers();
+        transientPhaseSince = 0;
         stopRoomSync();
         eraseCookie("poker_dice_room_code");
         localStorage.removeItem("poker_dice_room_code");
@@ -3026,6 +3279,8 @@
           return; 
         }
 
+        clearActiveRollTimers();
+        transientPhaseSince = 0;
         const newIds = {}, newNames = {}, newScores = {}, newScorecards = {}, newBonuses = {};
         let count = 0;
         selectedIndices.forEach(oldIdx => {
@@ -3037,16 +3292,51 @@
           if (GameState.yahtzeeBonuses) newBonuses[count] = GameState.yahtzeeBonuses[oldIdx] || 0;
         });
 
+        const prevActiveOldIdx = GameState.activePlayer;
+        const mappedActive = selectedIndices.indexOf(prevActiveOldIdx);
         GameState.numPlayers = count;
         GameState.playerIds = newIds;
         GameState.playerNames = newNames;
         GameState.scores = newScores;
         GameState.yahtzeeScorecards = newScorecards;
         GameState.yahtzeeBonuses = newBonuses;
-        if (GameState.activePlayer > GameState.numPlayers) GameState.activePlayer = 1;
+        GameState.activePlayer = mappedActive !== -1 ? mappedActive + 1 : 1;
+
+        if (GameState.gameMode === 'betting' && GameState.betState) {
+          const remapPlayerList = arr => (arr || [])
+            .map(oldId => selectedIndices.indexOf(oldId))
+            .filter(idx => idx !== -1)
+            .map(idx => idx + 1);
+          const newBankrolls = {}, newHands = {}, newContributions = {};
+          selectedIndices.forEach((oldIdx, newIdxZero) => {
+            const newId = newIdxZero + 1;
+            newBankrolls[newId] = GameState.betState.bankrolls[oldIdx] ?? GameState.betState.startingChips;
+            newHands[newId] = GameState.betState.hands[oldIdx] || [];
+            newContributions[newId] = GameState.betState.contributions[oldIdx] || 0;
+          });
+          const mappedDealer = selectedIndices.indexOf(GameState.betState.dealerPlayer);
+          GameState.betState.dealerPlayer = mappedDealer !== -1 ? mappedDealer + 1 : 1;
+          GameState.betState.bankrolls = newBankrolls;
+          GameState.betState.hands = newHands;
+          GameState.betState.contributions = newContributions;
+          GameState.betState.participants = remapPlayerList(GameState.betState.participants);
+          GameState.betState.folded = remapPlayerList(GameState.betState.folded);
+          GameState.betState.rolledPlayers = remapPlayerList(GameState.betState.rolledPlayers);
+          GameState.betState.revealedPlayers = remapPlayerList(GameState.betState.revealedPlayers);
+          GameState.betState.actedPlayers = remapPlayerList(GameState.betState.actedPlayers);
+        } else {
+          GameState.phase = 'ready';
+          GameState.rollsLeft = 3;
+          GameState.rollingDice = [];
+          GameState.dice.forEach(d => { d.status = 'free'; d.locked = false; });
+        }
 
         editPlayersModal.classList.add('hidden');
         initScoreboard();
+        if (GameState.gameMode === 'betting' && GameState.betState) {
+          startBettingHand(false, "Giocatori aggiornati!");
+          return;
+        }
         updateUI();
         saveStateToCloud("Giocatori aggiornati!");
       });
@@ -3055,6 +3345,53 @@
     window.onload = async function () {
       GameState.dice.forEach((d, i) => applyCubeRotation(cubeElements[i], d.value));
       diceContainers.forEach((el, index) => el.addEventListener('click', () => onDiceClick(index)));
+
+      document.querySelectorAll('.emoji-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const emoji = btn.getAttribute('data-emoji');
+          sendPlayerEmoji(emoji);
+        });
+      });
+
+      if (btnOpenCustomEmoji) {
+        btnOpenCustomEmoji.addEventListener('click', () => {
+          triggerHaptic(20);
+          inputCustomEmoji.value = '';
+          customEmojiModal.classList.remove('hidden');
+          setTimeout(() => inputCustomEmoji.focus(), 100);
+        });
+      }
+
+      if (btnCloseCustomEmoji) {
+        btnCloseCustomEmoji.addEventListener('click', () => {
+          customEmojiModal.classList.add('hidden');
+        });
+      }
+
+      if (btnSendCustomEmoji) {
+        btnSendCustomEmoji.addEventListener('click', () => {
+          const val = inputCustomEmoji.value.trim();
+          if (val) {
+            customEmojiModal.classList.add('hidden');
+            sendPlayerEmoji(val);
+          } else {
+            showQuickToast("Inserisci almeno un'emoji!", "⚠️");
+          }
+        });
+      }
+
+      if (inputCustomEmoji) {
+        inputCustomEmoji.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const val = inputCustomEmoji.value.trim();
+            if (val) {
+              customEmojiModal.classList.add('hidden');
+              sendPlayerEmoji(val);
+            }
+          }
+        });
+      }
 
       const savedName = getCookie("poker_dice_player_name") || localStorage.getItem("poker_dice_player_name");
       const savedRoom = getCookie("poker_dice_room_code") || localStorage.getItem("poker_dice_room_code");
