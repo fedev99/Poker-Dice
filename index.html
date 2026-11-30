@@ -175,15 +175,15 @@
     }
     .toast-animate { animation: toastFadeInOut 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-    @keyframes emojiBubblePop {
-      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.4); }
-      15% { opacity: 1; transform: translate(-50%, -4px) scale(1.15); }
-      25% { transform: translate(-50%, 0) scale(1); }
-      85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -8px) scale(0.8); }
+    @keyframes emojiTabPopup {
+      0% { opacity: 0; transform: translateY(6px) scale(0.5); }
+      18% { opacity: 1; transform: translateY(-4px) scale(1.15); }
+      30% { transform: translateY(0) scale(1); }
+      82% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-8px) scale(0.85); }
     }
-    .emoji-popup-bubble {
-      animation: emojiBubblePop 3.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .emoji-tab-popup {
+      animation: emojiTabPopup 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
@@ -371,21 +371,32 @@
     </div>
   </div>
 
-  <!-- MODALE EMOJI PERSONALIZZATA (TASTIERA) -->
+  <!-- MODALE EMOJI PERSONALIZZATA -->
   <div id="customEmojiModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl p-5 max-w-xs w-full text-center shadow-2xl">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-sm font-bold text-emerald-300 font-display flex items-center gap-1.5">
-          <i data-lucide="smile-plus" class="w-4 h-4"></i> Scegli Emoji
-        </span>
-        <button id="btnCloseCustomEmoji" type="button" class="text-zinc-400 hover:text-white p-1">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl p-5 max-w-xs w-full shadow-2xl text-center space-y-4">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+        <h3 class="text-sm font-black text-amber-300 font-display flex items-center gap-1.5">
+          <span>✨</span> Scegli un'Emoji
+        </h3>
+        <button id="btnCloseCustomEmoji" type="button" class="text-zinc-400 hover:text-white p-1 rounded-lg bg-zinc-800/60" aria-label="Chiudi modale emoji">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <p class="text-[11px] text-zinc-400 mb-3">Apri la tastiera e inserisci un'emoji da inviare al tavolo</p>
+
+      <p class="text-[11px] text-zinc-400">Tocca il campo qui sotto per aprire la tastiera del dispositivo e inserire l'emoji da inviare a tutti.</p>
+
+      <input
+        id="customEmojiInput"
+        type="text"
+        maxlength="8"
+        placeholder="😀"
+        autocomplete="off"
+        class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-3 text-center text-2xl text-white focus:outline-none focus:border-amber-400"
+      />
+
       <div class="flex gap-2">
-        <input id="inputCustomEmoji" type="text" maxlength="8" placeholder="😀" class="flex-1 bg-zinc-950 border border-emerald-500/60 rounded-xl px-3 py-2.5 text-center text-2xl focus:outline-none focus:border-emerald-400" />
-        <button id="btnSendCustomEmoji" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs transition active:scale-95">Invia</button>
+        <button id="btnCancelCustomEmoji" type="button" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-zinc-300 font-bold text-xs">Annulla</button>
+        <button id="btnSendCustomEmoji" type="button" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs transition">Invia</button>
       </div>
     </div>
   </div>
@@ -573,20 +584,21 @@
       </button>
     </div>
 
-    <!-- Emoji Quick Bar -->
-    <div id="emojiQuickBar" class="rounded-xl bg-zinc-900/70 border border-zinc-800 px-3 py-2 flex items-center justify-between gap-2">
-      <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider hidden sm:inline">Reazioni</span>
-      <div class="grid grid-cols-7 gap-1.5 flex-1">
-        <button type="button" data-emoji="😂" class="emoji-btn py-1.5 rounded-lg bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800/80 text-lg sm:text-xl flex items-center justify-center active:scale-90 transition" title="Invia 😂">😂</button>
-        <button type="button" data-emoji="🔥" class="emoji-btn py-1.5 rounded-lg bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800/80 text-lg sm:text-xl flex items-center justify-center active:scale-90 transition" title="Invia 🔥">🔥</button>
-        <button type="button" data-emoji="😱" class="emoji-btn py-1.5 rounded-lg bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800/80 text-lg sm:text-xl flex items-center justify-center active:scale-90 transition" title="Invia 😱">😱</button>
-        <button type="button" data-emoji="👏" class="emoji-btn py-1.5 rounded-lg bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800/80 text-lg sm:text-xl flex items-center justify-center active:scale-90 transition" title="Invia 👏">👏</button>
-        <button type="button" data-emoji="😎" class="emoji-btn py-1.5 rounded-lg bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800/80 text-lg sm:text-xl flex items-center justify-center active:scale-90 transition" title="Invia 😎">😎</button>
-        <button type="button" data-emoji="💀" class="emoji-btn py-1.5 rounded-lg bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800/80 text-lg sm:text-xl flex items-center justify-center active:scale-90 transition" title="Invia 💀">💀</button>
-        <button type="button" id="btnOpenCustomEmoji" class="py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 flex items-center justify-center active:scale-90 transition" title="Scegli emoji dalla tastiera">
-          <i data-lucide="smile-plus" class="w-4 h-4"></i>
-        </button>
+    <!-- RETTANGOLO INTERAZIONE EMOJI -->
+    <div id="emojiBar" class="rounded-2xl bg-zinc-900/80 border border-zinc-800 px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5">
+        <button type="button" data-quick-emoji="😂" class="quick-emoji-btn w-9 h-9 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-lg active:scale-90 transition shrink-0" title="Invia 😂">😂</button>
+        <button type="button" data-quick-emoji="🔥" class="quick-emoji-btn w-9 h-9 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-lg active:scale-90 transition shrink-0" title="Invia 🔥">🔥</button>
+        <button type="button" data-quick-emoji="💀" class="quick-emoji-btn w-9 h-9 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-lg active:scale-90 transition shrink-0" title="Invia 💀">💀</button>
+        <button type="button" data-quick-emoji="🍀" class="quick-emoji-btn w-9 h-9 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-lg active:scale-90 transition shrink-0" title="Invia 🍀">🍀</button>
+        <button type="button" data-quick-emoji="👏" class="quick-emoji-btn w-9 h-9 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-lg active:scale-90 transition shrink-0" title="Invia 👏">👏</button>
+        <button type="button" data-quick-emoji="😈" class="quick-emoji-btn w-9 h-9 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center text-lg active:scale-90 transition shrink-0" title="Invia 😈">😈</button>
       </div>
+
+      <button id="btnOpenCustomEmoji" type="button" class="px-2.5 h-9 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition shrink-0" title="Apri tastiera per emoji personalizzata">
+        <i data-lucide="keyboard" class="w-3.5 h-3.5"></i>
+        <span>Altre</span>
+      </button>
     </div>
 
     <!-- History Log -->
@@ -792,6 +804,7 @@
     localStorage.setItem("poker_dice_my_id", myPlayerId);
 
     let lastEventId = null;
+    let lastEmojiId = null;
     let pendingRoomWrite = null;
     let isProcessingQueue = false;
     let writeRetryTimer = null;
@@ -800,6 +813,7 @@
     let rollSequence = 0;
     let activeRollTimers = [];
     let transientPhaseSince = 0;
+    const emojiPopupTimeouts = {};
 
     function clearActiveRollTimers() {
       rollSequence++;
@@ -1012,8 +1026,8 @@
       ],
       logs: [],
       chatLogs: [],
-      playerEmojis: {},
-      lastEvent: null
+      lastEvent: null,
+      lastEmojiEvent: null
     };
 
     function recoverStuckState() {
@@ -1083,6 +1097,82 @@
       setTimeout(() => { toastEl.classList.add('hidden'); }, 2800);
     }
 
+    function getMyPlayerIndex(playerId = myPlayerId) {
+      for (let i = 1; i <= GameState.numPlayers; i++) {
+        if (GameState.playerIds[i] === playerId) return i;
+      }
+      return -1;
+    }
+
+    function showEmojiPopupOnPlayerTab(playerIndex, emoji) {
+      if (!Number.isInteger(playerIndex) || playerIndex < 1 || !emoji) return;
+      const cardEl = document.getElementById(`cardP${playerIndex}`);
+      if (!cardEl) return;
+
+      let popupEl = document.getElementById(`emojiPopupP${playerIndex}`);
+      if (!popupEl) {
+        popupEl = document.createElement('div');
+        popupEl.id = `emojiPopupP${playerIndex}`;
+        popupEl.className = "emoji-tab-popup absolute -top-3 -right-1.5 z-30 px-2 py-0.5 rounded-full bg-zinc-900/95 border border-amber-400/60 shadow-xl text-xl sm:text-2xl leading-none pointer-events-none select-none";
+        cardEl.appendChild(popupEl);
+      }
+
+      popupEl.textContent = emoji;
+      popupEl.classList.remove('hidden', 'emoji-tab-popup');
+      void popupEl.offsetWidth;
+      popupEl.classList.add('emoji-tab-popup');
+
+      if (emojiPopupTimeouts[playerIndex]) {
+        clearTimeout(emojiPopupTimeouts[playerIndex]);
+      }
+      emojiPopupTimeouts[playerIndex] = setTimeout(() => {
+        if (popupEl) {
+          popupEl.classList.add('hidden');
+          popupEl.classList.remove('emoji-tab-popup');
+        }
+      }, 2600);
+    }
+
+    function sendEmojiToRoom(rawEmoji) {
+      if (!roomCode) return;
+      const cleanEmoji = String(rawEmoji || '').trim();
+      if (!cleanEmoji) return;
+
+      const senderIndex = getMyPlayerIndex(myPlayerId);
+      const eventObj = {
+        id: `${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+        emoji: cleanEmoji,
+        senderId: myPlayerId,
+        senderIndex: senderIndex > 0 ? senderIndex : null
+      };
+
+      lastEmojiId = eventObj.id;
+      GameState.lastEmojiEvent = eventObj;
+
+      sound.playClick();
+      triggerHaptic(20);
+
+      if (senderIndex > 0) {
+        showEmojiPopupOnPlayerTab(senderIndex, cleanEmoji);
+      }
+
+      saveStateToCloud();
+    }
+
+    function processIncomingEmojiEvent(emojiEvent) {
+      if (!emojiEvent || !emojiEvent.id || !emojiEvent.emoji) return;
+      if (emojiEvent.id === lastEmojiId) return;
+      lastEmojiId = emojiEvent.id;
+
+      let targetIdx = Number(emojiEvent.senderIndex);
+      if (!Number.isInteger(targetIdx) || targetIdx < 1 || targetIdx > GameState.numPlayers) {
+        targetIdx = getMyPlayerIndex(emojiEvent.senderId);
+      }
+      if (targetIdx > 0) {
+        showEmojiPopupOnPlayerTab(targetIdx, emojiEvent.emoji);
+      }
+    }
+
     function isMyTurn() {
       return GameState.playerIds[GameState.activePlayer] === myPlayerId;
     }
@@ -1098,46 +1188,13 @@
       return '#9ca3af';
     }
 
-    function sendPlayerEmoji(emojiChar) {
-      const cleanEmoji = (emojiChar || '').trim();
-      if (!cleanEmoji || !roomCode) return;
-
-      let myIndex = null;
-      for (let i = 1; i <= GameState.numPlayers; i++) {
-        if (GameState.playerIds[i] === myPlayerId) {
-          myIndex = i;
-          break;
-        }
-      }
-      if (!myIndex) return;
-
-      sound.playClick();
-      triggerHaptic(25);
-
-      if (!GameState.playerEmojis) GameState.playerEmojis = {};
-      GameState.playerEmojis[myIndex] = {
-        emoji: cleanEmoji,
-        id: Math.random().toString(36).substring(2, 9),
-        expiresAt: Date.now() + 3500
-      };
-
-      updateUI();
-      saveStateToCloud();
-
-      setTimeout(() => {
-        if (GameState.playerEmojis && GameState.playerEmojis[myIndex] && GameState.playerEmojis[myIndex].expiresAt <= Date.now()) {
-          delete GameState.playerEmojis[myIndex];
-          updateUI();
-        }
-      }, 3600);
-    }
-
     function applyRoomState(newState) {
       if (!newState || JSON.stringify(GameState) === JSON.stringify(newState)) return;
       const prevPhase = GameState.phase;
       const prevActive = GameState.activePlayer;
       const prevRound = GameState.round;
       const newEvent = newState.lastEvent;
+      const incomingEmoji = newState.lastEmojiEvent;
       Object.assign(GameState, newState);
       if (
         (prevPhase === 'rolling' || prevPhase === 'transition') &&
@@ -1148,20 +1205,6 @@
       }
       recoverStuckState();
       if (!GameState.chatLogs) GameState.chatLogs = [];
-      if (!GameState.playerEmojis) GameState.playerEmojis = {};
-
-      Object.keys(GameState.playerEmojis).forEach(pKey => {
-        const entry = GameState.playerEmojis[pKey];
-        if (entry && entry.expiresAt > Date.now()) {
-          const remaining = entry.expiresAt - Date.now() + 100;
-          setTimeout(() => {
-            if (GameState.playerEmojis && GameState.playerEmojis[pKey] && GameState.playerEmojis[pKey].id === entry.id) {
-              delete GameState.playerEmojis[pKey];
-              updateUI();
-            }
-          }, remaining);
-        }
-      });
 
       if (newEvent && newEvent.id !== lastEventId) {
         lastEventId = newEvent.id;
@@ -1171,6 +1214,9 @@
       renderChatHistory();
       initScoreboard();
       updateUI();
+      if (incomingEmoji) {
+        processIncomingEmojiEvent(incomingEmoji);
+      }
     }
 
     async function refreshRoomState(expectedRoomCode = roomCode) {
@@ -1432,9 +1478,10 @@
     const btnConfirmMyName = document.getElementById('btnConfirmMyName');
 
     const customEmojiModal = document.getElementById('customEmojiModal');
+    const customEmojiInput = document.getElementById('customEmojiInput');
     const btnOpenCustomEmoji = document.getElementById('btnOpenCustomEmoji');
     const btnCloseCustomEmoji = document.getElementById('btnCloseCustomEmoji');
-    const inputCustomEmoji = document.getElementById('inputCustomEmoji');
+    const btnCancelCustomEmoji = document.getElementById('btnCancelCustomEmoji');
     const btnSendCustomEmoji = document.getElementById('btnSendCustomEmoji');
 
     const btnOpenYahtzeeTable = document.getElementById('btnOpenYahtzeeTable');
@@ -1717,16 +1764,8 @@
         const card = document.createElement('div');
         card.id = `cardP${i}`;
         const playerColor = PLAYER_COLORS[(i - 1) % PLAYER_COLORS.length];
-        const activeEmoji = GameState.playerEmojis && GameState.playerEmojis[i] && GameState.playerEmojis[i].expiresAt > Date.now()
-          ? GameState.playerEmojis[i]
-          : null;
         
         card.innerHTML = `
-          ${activeEmoji ? `
-            <div data-emoji-id="${activeEmoji.id}" class="emoji-popup-bubble absolute -top-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none px-2.5 py-0.5 rounded-full bg-zinc-950/95 border-2 shadow-xl text-xl sm:text-2xl leading-none flex items-center justify-center" style="border-color: ${playerColor}">
-              ${escapeHtml(activeEmoji.emoji)}
-            </div>
-          ` : ''}
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-bold uppercase tracking-wider text-left truncate max-w-[95px]" id="labelP${i}"></span>
             <button type="button" data-edit-player="${i}" class="text-zinc-400 hover:text-emerald-400 p-0.5 rounded transition" title="Modifica nome">
@@ -3124,8 +3163,8 @@
         ],
         logs: [{ text: `Tavolo Poker Dice pronto (${gameMode === 'yahtzee' ? 'Stile Yahtzee' : gameMode === 'betting' ? 'Con puntate' : 'Normale'}). Buon divertimento!`, highlight: false }],
         chatLogs: [],
-        playerEmojis: {},
-        lastEvent: null
+        lastEvent: null,
+        lastEmojiEvent: null
       });
     }
 
@@ -3211,6 +3250,9 @@
         renderChatHistory();
         initScoreboard();
         updateUI();
+        if (GameState.lastEmojiEvent && GameState.lastEmojiEvent.id) {
+          lastEmojiId = GameState.lastEmojiEvent.id;
+        }
         return true;
       } catch (err) {
         showQuickToast(`Errore: ${err.message || err}`, "⚠️");
@@ -3346,49 +3388,50 @@
       GameState.dice.forEach((d, i) => applyCubeRotation(cubeElements[i], d.value));
       diceContainers.forEach((el, index) => el.addEventListener('click', () => onDiceClick(index)));
 
-      document.querySelectorAll('.emoji-btn').forEach(btn => {
+      document.querySelectorAll('.quick-emoji-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const emoji = btn.getAttribute('data-emoji');
-          sendPlayerEmoji(emoji);
+          sendEmojiToRoom(btn.getAttribute('data-quick-emoji'));
         });
       });
 
-      if (btnOpenCustomEmoji) {
+      if (btnOpenCustomEmoji && customEmojiModal && customEmojiInput) {
         btnOpenCustomEmoji.addEventListener('click', () => {
           triggerHaptic(20);
-          inputCustomEmoji.value = '';
+          customEmojiInput.value = '';
           customEmojiModal.classList.remove('hidden');
-          setTimeout(() => inputCustomEmoji.focus(), 100);
+          setTimeout(() => customEmojiInput.focus(), 50);
         });
       }
 
-      if (btnCloseCustomEmoji) {
+      if (btnCloseCustomEmoji && customEmojiModal) {
         btnCloseCustomEmoji.addEventListener('click', () => {
+          triggerHaptic(20);
           customEmojiModal.classList.add('hidden');
         });
       }
 
-      if (btnSendCustomEmoji) {
-        btnSendCustomEmoji.addEventListener('click', () => {
-          const val = inputCustomEmoji.value.trim();
-          if (val) {
-            customEmojiModal.classList.add('hidden');
-            sendPlayerEmoji(val);
-          } else {
-            showQuickToast("Inserisci almeno un'emoji!", "⚠️");
-          }
+      if (btnCancelCustomEmoji && customEmojiModal) {
+        btnCancelCustomEmoji.addEventListener('click', () => {
+          triggerHaptic(20);
+          customEmojiModal.classList.add('hidden');
         });
       }
 
-      if (inputCustomEmoji) {
-        inputCustomEmoji.addEventListener('keydown', (e) => {
+      if (btnSendCustomEmoji && customEmojiModal && customEmojiInput) {
+        btnSendCustomEmoji.addEventListener('click', () => {
+          const val = customEmojiInput.value.trim();
+          if (!val) {
+            customEmojiInput.focus();
+            return;
+          }
+          customEmojiModal.classList.add('hidden');
+          sendEmojiToRoom(val);
+        });
+
+        customEmojiInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
-            const val = inputCustomEmoji.value.trim();
-            if (val) {
-              customEmojiModal.classList.add('hidden');
-              sendPlayerEmoji(val);
-            }
+            btnSendCustomEmoji.click();
           }
         });
       }
